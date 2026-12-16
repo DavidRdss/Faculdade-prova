@@ -1,13 +1,10 @@
-# Repositório separado do backend
+# Repositórios do projeto
 
-O backend já foi publicado no repositório público:
+O aplicativo e o backend estão separados em dois repositórios públicos:
 
-https://github.com/DavidRdss/Faculdade-prova-2
+- Aplicativo React Native: https://github.com/DavidRdss/Faculdade-prova
+- Backend Node.js: https://github.com/DavidRdss/Faculdade-prova-2
 
-O aplicativo React Native está neste outro repositório:
+O repositório do aplicativo contém apenas o código mobile, seus serviços e a documentação de apresentação. O segundo repositório contém o servidor Express, o banco SQLite criado durante a execução e as instruções próprias do backend.
 
-https://github.com/DavidRdss/Faculdade-prova
-
-Os dois projetos possuem seus próprios arquivos README e podem ser instalados e executados de forma independente. A pasta backend/ ainda existe no repositório do aplicativo como cópia de apoio.
-
-Para executar a API, siga as instruções do README do repositório do backend.
+Para executar a aplicação completa, inicie o backend primeiro e depois abra o aplicativo. Configure a variável EXPO_PUBLIC_API_URL no arquivo .env do app para apontar ao endereço do servidor.
