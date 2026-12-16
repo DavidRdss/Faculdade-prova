@@ -30,16 +30,31 @@ function obterNomeUF(municipio) {
 export async function buscarMunicipios() {
   if (municipiosCache) return municipiosCache;
 
-  const response = await fetch(
-    IBGE_API_URL + '/municipios?orderBy=nome'
-  );
+  // O endpoint retorna a lista nacional completa. O limite evita spinner infinito
+  // quando a rede do celular ou o serviço público não responde.
+  const controller = new AbortController();
+  const temporizador = setTimeout(() => controller.abort(), 20000);
 
-  if (!response.ok) {
-    throw new Error('Não foi possível consultar os municípios no IBGE.');
+  try {
+    const response = await fetch(
+      IBGE_API_URL + '/municipios?orderBy=nome',
+      { signal: controller.signal }
+    );
+
+    if (!response.ok) {
+      throw new Error('Não foi possível consultar os municípios no IBGE.');
+    }
+
+    municipiosCache = await response.json();
+    return municipiosCache;
+  } catch (error) {
+    if (error.name === 'AbortError') {
+      throw new Error('A consulta ao IBGE demorou mais de 20 segundos. Verifique a internet e tente novamente.');
+    }
+    throw error;
+  } finally {
+    clearTimeout(temporizador);
   }
-
-  municipiosCache = await response.json();
-  return municipiosCache;
 }
 
 export async function pesquisarMunicipios(termo, uf = '') {
