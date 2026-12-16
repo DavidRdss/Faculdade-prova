@@ -19,6 +19,14 @@ export function obterUF(municipio) {
   );
 }
 
+function obterNomeUF(municipio) {
+  return (
+    municipio?.microrregiao?.mesorregiao?.UF?.nome ||
+    municipio?.['regiao-imediata']?.['regiao-intermediaria']?.UF?.nome ||
+    ''
+  );
+}
+
 export async function buscarMunicipios() {
   if (municipiosCache) return municipiosCache;
 
@@ -44,8 +52,10 @@ export async function pesquisarMunicipios(termo, uf = '') {
   return municipios
     .filter((municipio) => {
       const nomeConfere = normalizar(municipio.nome).includes(busca);
-      const ufMunicipio = normalizar(obterUF(municipio));
-      const ufConfere = !ufBusca || ufMunicipio === ufBusca;
+      const siglaUF = normalizar(obterUF(municipio));
+      const nomeUF = normalizar(obterNomeUF(municipio));
+      const ufConfere =
+        !ufBusca || siglaUF === ufBusca || nomeUF === ufBusca;
       return nomeConfere && ufConfere;
     })
     .slice(0, 20)
