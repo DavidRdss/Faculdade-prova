@@ -16,7 +16,7 @@ fs.mkdirSync(dataDirectory, { recursive: true });
 const database = new Database(path.join(dataDirectory, 'locations.db'));
 database.pragma('journal_mode = WAL');
 
-database.exec(\`
+database.exec(`
   CREATE TABLE IF NOT EXISTS locations (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     latitude REAL NOT NULL,
@@ -27,7 +27,7 @@ database.exec(\`
     endereco TEXT DEFAULT '',
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   )
-\`);
+`);
 
 app.use(cors());
 app.use(express.json({ limit: '20kb' }));
@@ -76,12 +76,12 @@ app.post('/api/locations', (req, res) => {
   }
 
   try {
-    const result = database.prepare(\`
+    const result = database.prepare(`
       INSERT INTO locations
         (latitude, longitude, municipio_id, municipio_nome, uf, endereco)
       VALUES
         (@latitude, @longitude, @municipio_id, @municipio_nome, @uf, @endereco)
-    \`).run({
+    `).run({
       latitude: lat,
       longitude: lon,
       municipio_id: idMunicipio,
