@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "Município em Foco",
+    "slug": "municipio-em-foco",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "O aplicativo usa sua localização para relacionar suas coordenadas aos dados do município no IBGE."
+      }
+    },
+    "android": {
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "O aplicativo usa sua localização para relacionar suas coordenadas aos dados do município no IBGE."
+        }
+      ]
+    ]
+  }
+}
