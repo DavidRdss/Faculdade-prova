@@ -15,6 +15,17 @@ import * as Location from 'expo-location';
 import { localizarMunicipio, pesquisarMunicipios } from '../services/ibge';
 import { salvarLocal } from '../services/backend';
 
+// Evita que uma chamada de GPS ou serviço externo deixe a tela carregando para sempre.
+function comTempoLimite(promessa, milissegundos, mensagemErro) {
+  let temporizador;
+  return Promise.race([
+    promessa,
+    new Promise((_, rejeitar) => {
+      temporizador = setTimeout(() => rejeitar(new Error(mensagemErro)), milissegundos);
+    }),
+  ]).finally(() => clearTimeout(temporizador));
+}
+
 export default function HomeScreen({ navigation }) {
   const [coordenadas, setCoordenadas] = useState(null);
   const [endereco, setEndereco] = useState(null);
@@ -31,11 +42,15 @@ export default function HomeScreen({ navigation }) {
   async function capturarLocalizacao() {
     Keyboard.dismiss();
     setCarregando(true);
-    setMensagem('Solicitando permissão e consultando o GPS...');
+    setMensagem('Verificando permissão e sinal de GPS...');
     setMunicipioSelecionado(null);
 
     try {
-      const permissao = await Location.requestForegroundPermissionsAsync();
+      const permissao = await comTempoLimite(
+        Location.requestForegroundPermissionsAsync(),
+        10000,
+        'A solicitação de permissão demorou demais. Feche e abra o aplicativo e tente novamente.'
+      );
 
       if (permissao.status !== 'granted') {
         setMensagem('Permissão negada. Tu ainda podes pesquisar o município manualmente.');
@@ -46,47 +61,92 @@ export default function HomeScreen({ navigation }) {
         return;
       }
 
-      const local = await Location.getCurrentPositionAsync({
-        accuracy: Location.Accuracy.Balanced,
-      });
+      const servicosAtivos = await comTempoLimite(
+        Location.hasServicesEnabledAsync(),
+        5000,
+        'Não foi possível verificar o serviço de localização do aparelho.'
+      );
+
+      if (!servicosAtivos) {
+        throw new Error('A localização do celular está desligada. Ative o GPS/localização nas configurações rápidas do Android e tente novamente.');
+      }
+
+      // Uma posição recente em cache evita esperar por uma nova leitura do GPS.
+      const ultimaPosicao = await comTempoLimite(
+        Location.getLastKnownPositionAsync({
+          maxAge: 120000,
+          requiredAccuracy: 1000,
+        }),
+        5000,
+        'Não foi possível consultar a última localização conhecida.'
+      ).catch(() => null);
+
+      const local = ultimaPosicao || await comTempoLimite(
+        Location.getCurrentPositionAsync({
+          accuracy: Location.Accuracy.Balanced,
+        }),
+        20000,
+        'O GPS demorou mais de 20 segundos para responder. Ative a localização precisa, vá para perto de uma janela ou área aberta e tente novamente.'
+      );
 
       const novasCoordenadas = {
         latitude: local.coords.latitude,
         longitude: local.coords.longitude,
       };
       setCoordenadas(novasCoordenadas);
+      setMensagem('Coordenadas obtidas! Tentando identificar o município...');
 
-      // O geocodificador transforma as coordenadas em uma sugestão de cidade/UF.
-      const enderecos = await Location.reverseGeocodeAsync(novasCoordenadas);
-      const primeiroEndereco = enderecos[0] || {};
-      const cidade =
-        primeiroEndereco.city ||
-        primeiroEndereco.subregion ||
-        primeiroEndereco.district ||
-        '';
-      const estado = primeiroEndereco.region || '';
+      // A identificação do endereço é complementar. Se falhar, as coordenadas continuam disponíveis.
+      try {
+        const enderecos = await comTempoLimite(
+          Location.reverseGeocodeAsync(novasCoordenadas),
+          10000,
+          'A identificação automática do endereço demorou demais.'
+        );
+        const primeiroEndereco = enderecos[0] || {};
+        const cidade =
+          primeiroEndereco.city ||
+          primeiroEndereco.subregion ||
+          primeiroEndereco.district ||
+          '';
+        const estado = primeiroEndereco.region || '';
 
-      setEndereco(primeiroEndereco);
-      setBusca(cidade);
-      setUf(estado);
+        setEndereco(primeiroEndereco);
+        setBusca(cidade);
+        setUf(estado);
 
-      if (cidade) {
-        const municipio = await localizarMunicipio(cidade, estado);
-        if (municipio) {
-          setResultados([municipio]);
-          setMensagem('Encontramos uma correspondência no IBGE. Confira e selecione o município.');
+        if (cidade) {
+          const municipio = await comTempoLimite(
+            localizarMunicipio(cidade, estado),
+            25000,
+            'A consulta ao IBGE demorou mais de 25 segundos. As coordenadas foram obtidas; tente pesquisar o município manualmente.'
+          );
+
+          if (municipio) {
+            setResultados([municipio]);
+            setMensagem('GPS obtido! Encontramos uma correspondência no IBGE. Confira e selecione o município.');
+          } else {
+            const alternativas = await comTempoLimite(
+              pesquisarMunicipios(cidade, estado),
+              25000,
+              'A consulta ao IBGE demorou mais de 25 segundos. As coordenadas foram obtidas; tente pesquisar o município manualmente.'
+            );
+            setResultados(alternativas);
+            setMensagem('GPS obtido! Não houve correspondência exata. Escolha um resultado ou pesquise manualmente.');
+          }
         } else {
-          const alternativas = await pesquisarMunicipios(cidade, estado);
-          setResultados(alternativas);
-          setMensagem('Não houve correspondência exata. Escolha um resultado ou pesquise manualmente.');
+          setResultados([]);
+          setMensagem('GPS obtido! Não conseguimos identificar a cidade automaticamente. Digite o município para pesquisar no IBGE.');
         }
-      } else {
+      } catch (consultaError) {
         setResultados([]);
-        setMensagem('O GPS foi obtido. Digite o nome do município para pesquisar no IBGE.');
+        setMensagem(
+          'Coordenadas obtidas! A identificação automática do município não respondeu. Digite o nome do município e pesquise no IBGE.'
+        );
       }
     } catch (error) {
       setMensagem(error.message || 'Não foi possível obter a localização.');
-      Alert.alert('Erro de localização', error.message || 'Tente novamente.');
+      Alert.alert('Erro de localização', error.message || 'Verifique o GPS e tente novamente.');
     } finally {
       setCarregando(false);
     }
@@ -103,7 +163,11 @@ export default function HomeScreen({ navigation }) {
     setMunicipioSelecionado(null);
 
     try {
-      const encontrados = await pesquisarMunicipios(busca, uf);
+      const encontrados = await comTempoLimite(
+        pesquisarMunicipios(busca, uf),
+        25000,
+        'A consulta ao IBGE demorou demais. Verifique a internet e tente novamente.'
+      );
       setResultados(encontrados);
       setMensagem(
         encontrados.length
@@ -111,7 +175,7 @@ export default function HomeScreen({ navigation }) {
           : 'Nenhum município encontrado. Tente outro nome ou remova a UF.'
       );
     } catch (error) {
-      setMensagem(error.message);
+      setMensagem(error.message || 'Não foi possível consultar o IBGE.');
     } finally {
       setCarregando(false);
     }
