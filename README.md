@@ -1,6 +1,6 @@
 # Município em Foco
 
-Aplicativo mobile desenvolvido com React Native e Expo SDK 59 para consultar municípios do Brasil na API de Localidades do IBGE, capturar a localização do aparelho e salvar a relação entre coordenadas e município em um backend com SQLite.
+Aplicativo mobile desenvolvido com React Native e Expo SDK 58 para consultar municípios do Brasil na API de Localidades do IBGE, capturar a localização do aparelho e salvar a relação entre coordenadas e município em um backend com SQLite.
 
 ## 1. API escolhida
 
@@ -45,9 +45,9 @@ Documentação: https://servicodados.ibge.gov.br/api/docs/localidades
 
 ### Requisitos
 
-- Node.js 22.13 ou superior (requisito do Expo SDK 59).
+- Node.js 22.13 ou superior (requisito do Expo SDK 58).
 - npm.
-- Android Studio/emulador ou um dispositivo compatível com Expo.
+- Android Studio/emulador ou um dispositivo compatível com Expo Go para SDK 58.
 
 ### Backend
 
@@ -66,7 +66,7 @@ O servidor inicia na porta 3000. Para verificar se está ativo, abra:
 
 ### Aplicativo
 
-Em outro terminal, clone o repositório do app e instale as dependências:
+Clone o repositório do app e instale as dependências:
 
     git clone https://github.com/DavidRdss/Faculdade-prova.git
     cd Faculdade-prova
@@ -80,6 +80,14 @@ Inicie o projeto:
     npx expo start
 
 A primeira utilização solicita permissão de localização.
+
+### Problema de compatibilidade do Expo Go
+
+Este projeto usa Expo SDK 58. O Expo Go instalado no celular precisa ser compatível com o SDK 58. Se aparecer a mensagem de incompatibilidade, confira a versão efetivamente instalada no computador com:
+
+    npm ls expo react-native expo-location
+
+A documentação oficial de versões do Expo informa a combinação de React Native e React esperada por cada SDK: https://docs.expo.dev/versions/latest/
 
 ## 5. Rotas do backend
 
