@@ -1,6 +1,9 @@
 # Backend - Município em Foco
 
-API REST simples em Node.js, Express e SQLite. O servidor persiste a relação entre as coordenadas do aparelho e o município selecionado a partir da consulta ao IBGE.
+API REST em Node.js, Express e SQLite. O servidor armazena a relação entre as coordenadas do aparelho e o município selecionado a partir da consulta ao IBGE.
+
+A versão publicada para a entrega está em:
+https://github.com/DavidRdss/Faculdade-prova-2
 
 ## Requisitos
 
@@ -9,24 +12,22 @@ API REST simples em Node.js, Express e SQLite. O servidor persiste a relação e
 
 ## Instalação e execução
 
-1. Entre na pasta backend.
-2. Instale as dependências com \`npm install\`.
-3. Copie \`.env.example\` para \`.env\` (opcional; a porta padrão é 3000).
-4. Inicie com \`npm run dev\` ou \`npm start\`.
+Entre na pasta deste backend ou clone o repositório próprio:
 
-O arquivo SQLite é criado automaticamente em \`backend/data/locations.db\`. A pasta e o banco não são enviados ao Git.
+    git clone https://github.com/DavidRdss/Faculdade-prova-2.git
+    cd Faculdade-prova-2
+    npm install
+    npm run dev
+
+O arquivo SQLite é criado automaticamente em data/locations.db. A porta padrão é 3000.
 
 ## Rotas
 
-### GET /health
+- GET /health: verifica se o servidor está ativo.
+- POST /api/locations: salva coordenadas, código IBGE, nome e UF do município.
+- GET /api/locations?limit=50: lista os registros mais recentes.
 
-Verifica se o servidor está ativo.
-
-### POST /api/locations
-
-Salva uma localização.
-
-Exemplo de corpo JSON:
+Exemplo de corpo para POST:
 
     {
       "latitude": -8.0476,
@@ -37,12 +38,4 @@ Exemplo de corpo JSON:
       "endereco": "Boa Viagem"
     }
 
-Resposta: HTTP 201 com o registro salvo.
-
-### GET /api/locations?limit=50
-
-Lista os registros mais recentes. O limite aceito é de 1 a 100 itens.
-
-## Persistência
-
-Os dados são guardados na tabela \`locations\`, em SQLite. O banco é criado na primeira execução e continua disponível após reiniciar o servidor.
+O banco é local e persistente. Ele é criado na primeira execução e não é enviado ao Git.
