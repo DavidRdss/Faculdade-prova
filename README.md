@@ -36,17 +36,25 @@ Documentação: https://servicodados.ibge.gov.br/api/docs/localidades
     │   └── services/
     │       ├── backend.js
     │       └── ibge.js
-    └── backend/
-        ├── server.js
-        ├── package.json
-        ├── .env.example
-        └── README.md
+    ├── backend/
+    │   ├── server.js
+    │   ├── package.json
+    │   ├── .env.example
+    │   └── README.md
+    └── docs/
+        └── ROTEIRO-APRESENTACAO.md
 
 ## 4. Como executar
 
+### Requisitos
+
+- Node.js 22.13 ou superior (requisito do Expo SDK 57).
+- npm.
+- Android Studio/emulador ou um dispositivo compatível com Expo.
+
 ### Backend
 
-Abra um terminal na pasta \`backend\` e execute:
+Abra um terminal na pasta backend e execute:
 
     npm install
     npm run dev
@@ -55,7 +63,7 @@ O servidor inicia na porta 3000. Para testar, abra:
 
     http://localhost:3000/health
 
-A API do backend fica em \`http://localhost:3000/api\`.
+A API do backend fica em http://localhost:3000/api.
 
 ### Aplicativo
 
@@ -64,7 +72,7 @@ Na raiz do projeto, instale as dependências:
     npm install
     npx expo install expo-location react-native-screens react-native-safe-area-context
 
-Configure o endereço do backend na variável \`EXPO_PUBLIC_API_URL\`. O arquivo \`.env.example\` contém um exemplo para o emulador Android. No iOS Simulator, use \`http://localhost:3000/api\`. Em um aparelho físico, use o IP local do computador na mesma rede Wi-Fi.
+Copie .env.example para .env e ajuste EXPO_PUBLIC_API_URL conforme o ambiente. O exemplo está configurado para o emulador Android. No iOS Simulator, use http://localhost:3000/api. Em um aparelho físico, use o IP local do computador na mesma rede Wi-Fi.
 
 Inicie o projeto:
 
@@ -80,10 +88,12 @@ Abra o aplicativo no emulador ou dispositivo compatível. A primeira utilizaçã
 | POST | /api/locations | Salvar coordenadas e município |
 | GET | /api/locations | Consultar o histórico |
 
-O banco SQLite é criado automaticamente em \`backend/data/locations.db\`.
+O banco SQLite é criado automaticamente em backend/data/locations.db.
 
 ## 6. Observações
 
 A geolocalização reversa retorna uma sugestão de cidade e estado; a confirmação do município é feita com os dados do IBGE. O usuário pode pesquisar e selecionar o município manualmente, evitando tratar a resposta do GPS como um dado oficial do IBGE.
 
-Para entregar a atividade, preencha seu nome completo na plataforma da faculdade, publique o backend em um segundo repositório público (a pasta \`backend\` já contém os arquivos necessários para isso) e grave o vídeo de demonstração. O roteiro sugerido está em \`docs/ROTEIRO-APRESENTACAO.md\`.
+O backend está organizado na pasta backend/ deste repositório para facilitar o desenvolvimento. Para cumprir a entrega de **dois repositórios públicos**, publique o conteúdo dessa pasta em um segundo repositório GitHub. Os arquivos e o README do backend já estão preparados para essa separação.
+
+Para concluir a entrega, preencha seu nome completo na plataforma da faculdade e grave o vídeo de demonstração. O roteiro sugerido está em docs/ROTEIRO-APRESENTACAO.md.
