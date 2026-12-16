@@ -73,7 +73,7 @@ Em outro terminal, clone o repositório do app e instale as dependências:
     npm install
     npx expo install --check
 
-Copie .env.example para .env e ajuste EXPO_PUBLIC_API_URL conforme o ambiente. O exemplo está configurado para o emulador Android. No iOS Simulator, use http://localhost:3000/api. Em um aparelho físico, use o IP local do computador na mesma rede Wi-Fi.
+O arquivo src/config.js já está configurado para o endereço local que apareceu no teu Expo: http://192.168.2.94:3000/api. Assim, não precisas criar o .env para este teste inicial. O celular e o computador precisam estar na mesma rede Wi-Fi. Se o IP do computador mudar, atualize a URL em src/config.js. Também podes sobrescrever o endereço usando EXPO_PUBLIC_API_URL no arquivo .env.
 
 Inicie o projeto:
 
