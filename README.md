@@ -58,6 +58,8 @@ Clone o segundo repositório público:
     npm install
     npm run dev
 
+O backend também possui verificações automáticas. Na pasta do segundo repositório, execute `npm run check` e `npm test` para validar a sintaxe e as rotas.
+
 O servidor inicia na porta 3000. Para verificar se está ativo, abra:
 
     http://localhost:3000/health
