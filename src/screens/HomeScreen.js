@@ -76,7 +76,7 @@ export default function HomeScreen({ navigation }) {
           setResultados([municipio]);
           setMensagem('Encontramos uma correspondência no IBGE. Confira e selecione o município.');
         } else {
-          const alternativas = await pesquisarMunicipios(cidade, '');
+          const alternativas = await pesquisarMunicipios(cidade, estado);
           setResultados(alternativas);
           setMensagem('Não houve correspondência exata. Escolha um resultado ou pesquise manualmente.');
         }
