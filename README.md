@@ -36,13 +36,12 @@ Documentação: https://servicodados.ibge.gov.br/api/docs/localidades
     │   └── services/
     │       ├── backend.js
     │       └── ibge.js
-    ├── backend/
-    │   ├── server.js
-    │   ├── package.json
-    │   ├── .env.example
-    │   └── README.md
     └── docs/
-        └── ROTEIRO-APRESENTACAO.md
+        ├── ROTEIRO-APRESENTACAO.md
+        └── ENDPOINTS.md
+    └── docs/
+        ├── ROTEIRO-APRESENTACAO.md
+        └── SEPARAR-BACKEND.md
 
 ## 4. Como executar
 
@@ -54,7 +53,7 @@ Documentação: https://servicodados.ibge.gov.br/api/docs/localidades
 
 ### Backend
 
-Abra um terminal na pasta backend e execute:
+Primeiro, clone e execute o repositório do backend (link acima). Entre na pasta do backend e execute:
 
     npm install
     npm run dev
@@ -94,6 +93,11 @@ O banco SQLite é criado automaticamente em backend/data/locations.db.
 
 A geolocalização reversa retorna uma sugestão de cidade e estado; a confirmação do município é feita com os dados do IBGE. O usuário pode pesquisar e selecionar o município manualmente, evitando tratar a resposta do GPS como um dado oficial do IBGE.
 
-O backend está organizado na pasta backend/ deste repositório para facilitar o desenvolvimento. Para cumprir a entrega de **dois repositórios públicos**, publique o conteúdo dessa pasta em um segundo repositório GitHub. Os arquivos e o README do backend já estão preparados para essa separação. O passo a passo está em docs/SEPARAR-BACKEND.md.
+O aplicativo e o backend estão separados em dois repositórios públicos:
+
+- Aplicativo React Native: https://github.com/DavidRdss/Faculdade-prova
+- Backend Node.js: https://github.com/DavidRdss/Faculdade-prova-2
+
+A pasta backend/ permanece neste repositório como cópia de apoio, mas a entrega do backend está no segundo link.
 
 Para concluir a entrega, preencha seu nome completo na plataforma da faculdade e grave o vídeo de demonstração. O roteiro sugerido está em docs/ROTEIRO-APRESENTACAO.md.
